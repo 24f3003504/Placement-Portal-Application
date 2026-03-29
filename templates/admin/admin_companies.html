@@ -1,0 +1,60 @@
+<h1>Manage Companies</h1>
+
+<form method="POST">
+    <input type="text" name="search" placeholder="Search Company">
+    <button type="submit">Search</button>
+</form>
+
+<table border="1">
+<tr>
+    <th>Name</th>
+    <th>Year of Establishment</th>
+    <th>Tax ID</th>
+    <th>Address</th>
+    <th>Contact</th>
+    <th>Email</th>
+    <th>Status</th>
+    <th>Actions</th>
+</tr>
+
+{% for c in companies %}
+<tr>
+    <td>{{ c.name }}</td>
+    <td>{{ c.year_established }}</td>
+    <td>{{ c.tax_id }}</td>
+    <td>{{ c.address }}</td>
+    <td>{{ c.contact }}</td>
+    <td>{{ c.email }}</td>
+    <td>{{ c.approval_status }}</td>
+    <td>
+        {% if c.approval_status == "Pending" %}
+            <form action="/admin/company/approve/{{ c.company_id }}" method="POST">
+                <button type="submit">Approve</button>
+            </form>
+            <form action="/admin/company/reject/{{ c.company_id }}" method="POST">
+                <button type="submit">Reject</button>
+            </form>
+
+        {% elif c.approval_status == "Approved" %}
+            <form action="/admin/company/blacklist/{{ c.company_id }}" method="POST">
+                <button type="submit">Blacklist</button>
+            </form>
+
+        {% elif c.approval_status == "Rejected" %}
+            <form action="/admin/company/approve/{{ c.company_id }}" method="POST">
+                <button type="submit">Approve</button>
+            </form>
+            <form action="/admin/company/blacklist/{{ c.company_id }}" method="POST">
+                <button type="submit">Blacklist</button>
+            </form>
+        {% elif c.approval_status=="Blacklisted" %}
+            <form action="/admin/company/approve/{{ c.company_id }}" method="POST">
+                <button type="submit">Approve</button>
+            </form>
+        {% else %}
+            {{c.approval_status}}
+        {% endif %}    
+    </td>
+</tr>
+{% endfor %}
+</table>

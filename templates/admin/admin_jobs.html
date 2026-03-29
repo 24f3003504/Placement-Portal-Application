@@ -1,0 +1,30 @@
+<h1>Manage Jobs</h1>
+
+<table border="1">
+<tr>
+    <th>Title</th>
+    <th>Company</th>
+    <th>Status</th>
+    <th>Actions</th>
+</tr>
+
+{% for j in jobs %}
+<tr>
+    <td>{{ j.title }}</td>
+    <td>{{ j.company_id }}</td>
+    <td>{{ j.approval_status }}</td>
+    <td>
+        {% if j.approval_status=="Pending" %}
+            <a href="/admin/job/approve/{{ j.drive_id }}">
+                <button>Approve</button>
+            </a>
+            <a href="/admin/job/reject/{{ j.drive_id }}">
+                <button>Reject</button>
+            </a>
+        {% else %}
+            {{j.approval_status}}
+        {% endif %}
+    </td>
+</tr>
+{% endfor %}
+</table>

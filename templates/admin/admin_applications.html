@@ -1,0 +1,17 @@
+<h1>Applications</h1>
+
+<table border="1">
+<tr>
+    <th>ID</th>
+    <th>Student</th>
+    <th>Job</th>
+</tr>
+
+{% for a in applications %}
+<tr>
+    <td>{{ a.id }}</td>
+    <td>{{ a.student_id }}</td>
+    <td>{{ a.job_id }}</td>
+</tr>
+{% endfor %}
+</table>

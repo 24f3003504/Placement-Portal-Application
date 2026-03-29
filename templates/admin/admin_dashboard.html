@@ -1,0 +1,46 @@
+<h1>Admin Dashboard</h1>
+
+<h2>Statistics</h2>
+<ul>
+    <li>Total Students: {{ total_students }}</li>
+    <li>Total Companies: {{ total_companies }}</li>
+    <li>Total Jobs: {{ total_jobs }}</li>
+    <li>Total Applications: {{ total_applications }}</li>
+</ul>
+
+<a href="/admin/students">
+    <button>View All Students</button>
+</a>    
+
+<h2>Recent Companies</h2>
+<ul>
+{% for c in recent_companies %}
+    <li>{{ c.name }} - {{ c.approval_status }}</li>
+{% endfor %}
+</ul>
+
+<a href="/admin/companies">
+    <button>View All Companies</button>
+</a>
+
+<h2>Recent Jobs</h2>
+<ul>
+{% for j in recent_jobs %}
+    <li>{{ j.title }} - {{ j.approval_status }}</li>
+{% endfor %}
+</ul>
+
+<a href="/admin/jobs">
+    <button>View All Jobs</button>
+</a>
+
+<h2>Recent Applications</h2>
+<ul>
+{% for a in recent_applications %}
+    <li>{{ a.id }}</li>
+{% endfor %}
+</ul>
+
+<a href="/admin/applications">
+    <button>View All Applications</button>
+</a>

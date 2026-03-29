@@ -1,0 +1,41 @@
+<h1>Manage Students</h1>
+
+<form method="POST">
+    <input type="text" name="search" placeholder="Search student">
+    <button type="submit">Search</button>
+</form>
+
+<table border="1">
+<tr>
+    <th>PRN</th>
+    <th>Name</th>
+    <th>Year</th>
+    <th>Branch</th>
+    <th>Email</th>
+    <th>Contact</th>
+    <th>Action</th>
+</tr>
+
+{% for s in students %}
+<tr>
+    <td>{{ s.prn}}</td>
+    <td>{{ s.name }}</td>
+    <td>{{ s.year}}</td>
+    <td>{{ s.branch}}</td>
+    <td>{{ s.email }}</td>
+    <td>{{ s.contact }}</td>
+    <td>
+        {% if s.is_active %}
+            <form action="/admin/student/blacklist/{{ s.prn }}" method="POST" style="display:inline;">
+                <button type="submit">Blacklist</button>
+            </form>
+        {% else %}
+            <form action="/admin/student/unblacklist/{{ s.prn }}" method="POST" style="display:inline;">
+                <button type="submit">Unblacklist</button>
+            </form>
+            <span style="color:red;">Blacklisted</span>
+        {% endif %}
+    </td>
+</tr>
+{% endfor %}
+</table>

@@ -4,21 +4,16 @@ db = SQLAlchemy()
 
 # Student
 class Student(db.Model):
-    prn = db.Column(db.String(20), primary_key=True)
+    prn = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100))
     year = db.Column(db.Integer)
     branch = db.Column(db.String(50))
     cgpa = db.Column(db.Float)
     address = db.Column(db.String(200))
-    contact = db.Column(db.String(15))
+    contact = db.Column(db.Integer)
     email = db.Column(db.String(100), unique=True)
     password = db.Column(db.String(100))
-    resume = db.Column(db.String(200))
-
-    github = db.Column(db.String(100))
-    linkedin = db.Column(db.String(100))
-    instagram = db.Column(db.String(100))
-    youtube = db.Column(db.String(100))
+    is_active = db.Column(db.Boolean, default=True)
 
     applications = db.relationship('Application', backref='student', lazy=True)
 
@@ -36,6 +31,8 @@ class Company(db.Model):
     website = db.Column(db.String(100))
     linkedin = db.Column(db.String(100))
     approval_status = db.Column(db.String(20), default="Pending")
+    is_active = db.Column(db.Boolean, default=True)
+
 
     drives = db.relationship('PlacementDrive', backref='company', lazy=True)
 
