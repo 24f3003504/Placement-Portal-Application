@@ -1,9 +1,24 @@
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
 
 db = SQLAlchemy()
 
+
+# Admin
+class Admin(db.Model, UserMixin):
+    admin_id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True)
+    password = db.Column(db.String(100))
+
+    def get_id(self):
+        return f"admin_{self.admin_id}"
+    
+    @property
+    def role(self):
+        return "admin"
+
 # Student
-class Student(db.Model):
+class Student(db.Model, UserMixin):
     prn = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100))
     year = db.Column(db.Integer)
@@ -17,9 +32,16 @@ class Student(db.Model):
 
     applications = db.relationship('Application', backref='student', lazy=True)
 
+    def get_id(self):
+        return f"student_{self.prn}"
+    
+    @property
+    def role(self):
+        return "student"
+
 
 # Company
-class Company(db.Model):
+class Company(db.Model, UserMixin):
     company_id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100))
     year_established = db.Column(db.Integer)
@@ -33,8 +55,14 @@ class Company(db.Model):
     approval_status = db.Column(db.String(20), default="Pending")
     is_active = db.Column(db.Boolean, default=True)
 
-
     drives = db.relationship('PlacementDrive', backref='company', lazy=True)
+
+    def get_id(self):
+        return f"company_{self.company_id}"
+    
+    @property
+    def role(self):
+        return "company"
 
 
 # Placement Drive
@@ -64,9 +92,3 @@ class Application(db.Model):
     application_date = db.Column(db.String(50))
     status = db.Column(db.String(20), default="Applied")
 
-
-# Admin
-class Admin(db.Model):
-    admin_id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(50), unique=True)
-    password = db.Column(db.String(100))

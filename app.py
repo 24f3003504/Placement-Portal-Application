@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request, redirect, session
+from flask_login import LoginManager,login_user,logout_user, login_required, current_user
 from models import db, Student, Company, Admin , PlacementDrive , Application
 
 app = Flask(__name__)
@@ -22,6 +23,23 @@ with app.app_context():
         db.session.add(admin)
         db.session.commit()
 
+#Flask Login 
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'login'
+
+@login_manager.user_loader
+def load_user(user_id):
+    role, uid = user_id.split('_') 
+    
+    if role == 'admin':
+        return Admin.query.get(int(uid))
+    elif role == 'student':
+        return Student.query.get(int(uid))
+    elif role == 'company':
+        return Company.query.get(int(uid))
+    return None
+
 # Force browser to never cache pages
 @app.after_request
 def add_header(response):
@@ -37,7 +55,12 @@ def home():
 
 #Admin
 @app.route('/admin_dashboard')
+@login_required
 def admin_dashboard():
+
+    if current_user.role != 'admin':
+        return "Unauthorized", 403
+
     total_students = Student.query.count()
     total_companies = Company.query.count()
     total_jobs = PlacementDrive.query.count()
@@ -58,11 +81,13 @@ def admin_dashboard():
 
 #Admin - Company 
 @app.route('/admin/companies')
+@login_required
 def view_companies():
     companies = Company.query.all()
     return render_template('admin/admin_companies.html', companies=companies)
 
 @app.route('/admin/company/approve/<int:id>', methods=["POST"])
+@login_required
 def approve_company(id):
     company = Company.query.get(id)
     company.approval_status = "Approved"
@@ -70,6 +95,7 @@ def approve_company(id):
     return redirect('/admin/companies')
 
 @app.route('/admin/company/reject/<int:id>', methods=["POST"])
+@login_required
 def reject_company(id):
     company = Company.query.get(id)
     company.approval_status = "Rejected"
@@ -77,6 +103,7 @@ def reject_company(id):
     return redirect('/admin/companies')
 
 @app.route('/admin/company/blacklist/<int:id>', methods=["POST"])
+@login_required
 def blacklist_company(id):
     company = Company.query.get(id)
     company.is_active = False
@@ -86,26 +113,30 @@ def blacklist_company(id):
 
 #Admin - Company - PlacementDrives
 @app.route('/admin/jobs')
+@login_required
 def view_jobs():
     jobs = PlacementDrive.query.all()
     return render_template('admin/admin_jobs.html', jobs=jobs)
 
 @app.route('/admin/job/approve/<int:id>')
+@login_required
 def approve_job(id):
     job = PlacementDrive.query.get(id)
-    job.approval_status = "Approved"
+    job.status = "Approved"
     db.session.commit()
     return redirect('/admin/jobs')
 
 @app.route('/admin/job/reject/<int:id>')
+@login_required
 def reject_job(id):
     job = PlacementDrive.query.get(id)
-    job.approval_status = "Rejected"
+    job.status = "Rejected"
     db.session.commit()
     return redirect('/admin/jobs')
 
 #Admin - Student
 @app.route('/admin/students', methods=['GET', 'POST'])
+@login_required
 def view_students():
     search = request.form.get('search')
 
@@ -121,6 +152,7 @@ def view_students():
     return render_template('admin/admin_students.html', students=students)
 
 @app.route('/admin/student/blacklist/<int:id>', methods=['POST'])
+@login_required
 def blacklist_student(id):
     student = Student.query.get(id)
     student.is_active = False
@@ -128,6 +160,7 @@ def blacklist_student(id):
     return redirect('/admin/students')
 
 @app.route('/admin/student/unblacklist/<int:id>', methods=['POST'])
+@login_required
 def unblacklist_student(id):
     student = Student.query.get(id)
     student.is_active = True
@@ -136,9 +169,62 @@ def unblacklist_student(id):
 
 #Admin - Student - Application
 @app.route('/admin/applications')
+@login_required
 def view_applications():
     applications = Application.query.all()
     return render_template('admin/admin_applications.html', applications=applications)
+
+#Company
+@app.route('/company_dashboard')
+def company_dashboard():
+    if current_user.role != 'company':
+        return "Unauthorized", 403
+    
+    my_drives = PlacementDrive.query.filter_by(company_id=current_user.company_id).all()
+
+    return render_template('company/company_dashboard.html', company=current_user, drives=my_drives)
+
+# Company - Register
+@app.route('/company_register', methods=['GET', 'POST'])
+def register_company():
+    if request.method == 'POST':
+        name = request.form['name']
+        year_established = request.form['year_established']
+        tax_id = request.form['tax_id']
+        address = request.form['address']
+        contact = request.form['contact']
+        email = request.form['email']
+        password = request.form['password']
+
+        new_company = Company(
+            name=name,
+            year_established=year_established,
+            tax_id=tax_id,
+            address=address,
+            contact=contact,
+            email=email,
+            password=password,
+            approval_status="Pending"
+        )
+
+        db.session.add(new_company)
+        db.session.commit()
+
+        return "Registered! Wait for admin approval."
+
+    return redirect('/login')
+
+#Company - Create Drive
+
+
+#Student 
+@app.route('/student_dashboard')
+@login_required
+def student_dashboard():
+    if current_user.role != 'student':
+        return "Unauthorized", 403
+    return "Student Dashboard"
+
 
 # Student Register
 @app.route('/student_register', methods=['GET', 'POST'])
@@ -177,35 +263,7 @@ def register_student():
     return render_template('student/student_register.html')
 
 
-# Company Register
-@app.route('/company_register', methods=['GET', 'POST'])
-def register_company():
-    if request.method == 'POST':
-        name = request.form['name']
-        year_established = request.form['year_established']
-        tax_id = request.form['tax_id']
-        address = request.form['address']
-        contact = request.form['contact']
-        email = request.form['email']
-        password = request.form['password']
 
-        new_company = Company(
-            name=name,
-            year_established=year_established,
-            tax_id=tax_id,
-            address=address,
-            contact=contact,
-            email=email,
-            password=password,
-            approval_status="Pending"
-        )
-
-        db.session.add(new_company)
-        db.session.commit()
-
-        return "Registered! Wait for admin approval."
-
-    return redirect('/login')
 
 
 # Login
@@ -218,15 +276,13 @@ def login():
         # Admin
         admin = Admin.query.filter_by(username=email, password=password).first()
         if admin:
-            session['user_type'] = 'admin'
-            session['user_id'] = admin.admin_id
+            login_user(admin)
             return redirect('/admin_dashboard')
 
         # Student
         student = Student.query.filter_by(email=email, password=password).first()
         if student:
-            session['user_type'] = 'student'
-            session['user_id'] = student.prn
+            login_user(student)
             return redirect('/student_dashboard')
 
         # Compamy
@@ -235,8 +291,7 @@ def login():
             if company.approval_status != "Approved":
                 return "Your company is not approved yet"
 
-            session['user_type'] = 'company'
-            session['user_id'] = company.company_id
+            login_user(company)
             return redirect('/company_dashboard')
 
         return "Invalid credentials"
@@ -246,22 +301,11 @@ def login():
 
 # Logout
 @app.route('/logout')
+@login_required
 def logout():
-    session.clear()
+    logout_user()
     return redirect('/login')
 
-@app.route('/student_dashboard')
-def student_dashboard():
-    if session.get('user_type') != 'student':
-        return redirect('/login')
-    return "Student Dashboard"
-
-
-@app.route('/company_dashboard')
-def company_dashboard():
-    if session.get('user_type') != 'company':
-        return redirect('/login')
-    return "Company Dashboard"
 
 
 if __name__ == '__main__':
