@@ -176,6 +176,7 @@ def view_applications():
 
 #Company
 @app.route('/company_dashboard')
+@login_required
 def company_dashboard():
     if current_user.role != 'company':
         return "Unauthorized", 403
@@ -190,7 +191,6 @@ def register_company():
     if request.method == 'POST':
         name = request.form['name']
         year_established = request.form['year_established']
-        tax_id = request.form['tax_id']
         address = request.form['address']
         contact = request.form['contact']
         email = request.form['email']
@@ -199,7 +199,6 @@ def register_company():
         new_company = Company(
             name=name,
             year_established=year_established,
-            tax_id=tax_id,
             address=address,
             contact=contact,
             email=email,
@@ -212,10 +211,39 @@ def register_company():
 
         return "Registered! Wait for admin approval."
 
-    return redirect('/login')
+    return render_template('company/company_register.html')
 
 #Company - Create Drive
-
+@app.route('/company/create_job', methods=['POST'])
+@login_required
+def create_job():
+    if current_user.role != 'company':
+        return "Unauthorized Access", 403
+    
+    job_title = request.form.get('job_title')
+    job_description = request.form.get('job_description')
+    eligibility_criteria = request.form.get('eligibility_criteria')
+    min_cgpa = request.form.get('min_cgpa')
+    salary = request.form.get('salary')
+    location = request.form.get('location')
+    deadline = request.form.get('deadline')
+    
+    new_drive = PlacementDrive(
+        company_id=current_user.company_id,
+        job_title=job_title,
+        job_description=job_description,
+        eligibility_criteria=eligibility_criteria,
+        min_cgpa=float(min_cgpa) if min_cgpa else 0.0,
+        salary=salary,
+        location=location,
+        deadline=deadline,
+        status="Pending"
+    )
+    
+    db.session.add(new_drive)
+    db.session.commit()
+    
+    return redirect('/company_dashboard')
 
 #Student 
 @app.route('/student_dashboard')
@@ -261,9 +289,6 @@ def register_student():
         return redirect('/login')
 
     return render_template('student/student_register.html')
-
-
-
 
 
 # Login

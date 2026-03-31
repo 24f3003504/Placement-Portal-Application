@@ -13,10 +13,10 @@
 <tr>
     <th>Name</th>
     <th>Year of Establishment</th>
-    <th>Tax ID</th>
     <th>Address</th>
     <th>Contact</th>
     <th>Email</th>
+    <th>Password</th>
     <th>Status</th>
     <th>Actions</th>
 </tr>
@@ -25,10 +25,10 @@
 <tr>
     <td>{{ c.name }}</td>
     <td>{{ c.year_established }}</td>
-    <td>{{ c.tax_id }}</td>
     <td>{{ c.address }}</td>
     <td>{{ c.contact }}</td>
     <td>{{ c.email }}</td>
+    <td>{{ c.password}}</td>
     <td>{{ c.approval_status }}</td>
     <td>
         {% if c.approval_status == "Pending" %}

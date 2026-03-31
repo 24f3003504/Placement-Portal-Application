@@ -45,7 +45,6 @@ class Company(db.Model, UserMixin):
     company_id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100))
     year_established = db.Column(db.Integer)
-    tax_id = db.Column(db.String(50))
     address = db.Column(db.String(200))
     contact = db.Column(db.String(15))
     email = db.Column(db.String(100), unique=True)

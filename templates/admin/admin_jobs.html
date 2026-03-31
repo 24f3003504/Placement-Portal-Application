@@ -10,11 +10,11 @@
 
 {% for j in jobs %}
 <tr>
-    <td>{{ j.title }}</td>
-    <td>{{ j.company_id }}</td>
-    <td>{{ j.approval_status }}</td>
+    <td>{{ j.job_title }}</td>
+    <td>{{ j.company.name}}</td>
+    <td>{{ j.status }}</td>
     <td>
-        {% if j.approval_status=="Pending" %}
+        {% if j.status=="Pending" %}
             <a href="/admin/job/approve/{{ j.drive_id }}">
                 <button>Approve</button>
             </a>
@@ -22,7 +22,7 @@
                 <button>Reject</button>
             </a>
         {% else %}
-            {{j.approval_status}}
+            {{j.status}}
         {% endif %}
     </td>
 </tr>
