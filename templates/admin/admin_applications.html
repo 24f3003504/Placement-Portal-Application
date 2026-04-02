@@ -1,17 +1,42 @@
-<h1>Applications</h1>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Applications List</title>
+</head>
+<body>
+    
+    <a href="/admin_dashboard">Back to Admin Dashboard</a>
+    <br><br>
 
-<table border="1">
-<tr>
-    <th>ID</th>
-    <th>Student</th>
-    <th>Job</th>
-</tr>
+    <h1>Student Applications</h1>
 
-{% for a in applications %}
-<tr>
-    <td>{{ a.id }}</td>
-    <td>{{ a.student_id }}</td>
-    <td>{{ a.job_id }}</td>
-</tr>
-{% endfor %}
-</table>
+    <table border="1">
+        <tr>
+            <th>App ID</th>
+            <th>Student Name</th>
+            <th>PRN</th>
+            <th>Company</th>
+            <th>Job Title</th>
+            <th>Date</th>
+            <th>Status</th>
+        </tr>
+
+        {% for app in applications %}
+        <tr>
+            <td>{{ app.application_id }}</td>
+            <td>{{ app.student.name }}</td>
+            <td>{{ app.student_prn }}</td>
+            <td>{{ app.drive.company.name }}</td>
+            <td>{{ app.drive.job_title }}</td>
+            <td>{{ app.application_date }}</td>
+            <td>{{ app.status }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7">No applications have been submitted yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</body>
+</html>

@@ -326,18 +326,28 @@ def download_resume(filename):
 def student_dashboard():
     if current_user.role != 'student':
         return "Unauthorized", 403
-        
-    available_jobs = PlacementDrive.query.filter_by(status='Approved').all()
-    
+
+    search_query = request.args.get('search', '')
+
+    if search_query:
+        available_jobs = PlacementDrive.query.join(Company).filter(
+            PlacementDrive.status == 'Approved',
+            (PlacementDrive.job_title.like(f"%{search_query}%")) |
+            (Company.name.like(f"%{search_query}%")) |
+            (PlacementDrive.eligibility_criteria.like(f"%{search_query}%"))
+        ).all()
+    else:
+        available_jobs = PlacementDrive.query.filter_by(status='Approved').all()
+
     my_applications = Application.query.filter_by(student_prn=current_user.prn).all()
-    
     applied_drive_ids = [app.drive_id for app in my_applications]
-    
+
     return render_template('student/student_dashboard.html', 
                            student=current_user, 
                            available_jobs=available_jobs, 
                            my_applications=my_applications, 
-                           applied_drive_ids=applied_drive_ids)
+                           applied_drive_ids=applied_drive_ids,
+                           search_query=search_query)
 
 # Student Register
 @app.route('/student_register', methods=['GET', 'POST'])
@@ -383,6 +393,33 @@ def register_student():
         return redirect('/login')
 
     return render_template('student/student_register.html')
+
+#Student - Profile
+@app.route('/student/profile', methods=['GET', 'POST'])
+@login_required
+def update_profile():
+    if current_user.role != 'student':
+        return "Unauthorized", 403
+
+    if request.method == 'POST':
+        # Update skills
+        current_user.skills = request.form.get('skills')
+        current_user.address = request.form.get('address')
+        current_user.contact = request.form.get('contact')
+        
+        # Handle optional resume update
+        resume = request.files.get('resume')
+        if resume and resume.filename != '':
+            from werkzeug.utils import secure_filename
+            import os
+            resume_filename = f"{current_user.prn}_{secure_filename(resume.filename)}"
+            resume.save(os.path.join(app.config['UPLOAD_FOLDER'], resume_filename))
+            current_user.resume_file = resume_filename
+
+        db.session.commit()
+        return redirect('/student_dashboard')
+
+    return render_template('student/student_profile.html', student=current_user)
 
 # Student - Job
 @app.route('/apply/<int:drive_id>', methods=['POST'])

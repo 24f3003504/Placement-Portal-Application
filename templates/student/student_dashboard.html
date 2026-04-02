@@ -7,8 +7,28 @@
 
     <div style="display: flex; justify-content: space-between; align-items: center;">
         <h1>Welcome, {{ student.name }} (PRN: {{ student.prn }})</h1>
-        <a href="/logout"><button>Logout</button></a>
+        <div>
+            <a href="/student/profile"><button style="margin-right: 10px;">Update Profile</button></a>
+            <a href="/logout"><button>Logout</button></a>
+        </div>
     </div>
+    
+    <hr>
+
+    {% for app in my_applications %}
+        {% if app.status != 'Applied' %}
+            <div style="background-color: #e7f3fe; border-left: 6px solid #2196F3; padding: 10px; margin-bottom: 10px;">
+                <strong>Notification:</strong> Your application for {{ app.drive.job_title }} at {{ app.drive.company.name }} has been updated to <strong>{{ app.status }}</strong>.
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    <h2>Available Placement Drives</h2>
+    <form method="GET" action="/student_dashboard" style="margin-bottom: 15px;">
+        <input type="text" name="search" placeholder="Search by company, job, or skills..." value="{{ search_query }}">
+        <button type="submit">Search</button>
+        <a href="/student_dashboard"><button type="button">Clear</button></a>
+    </form>
 
     <hr>
 

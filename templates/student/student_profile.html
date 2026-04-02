@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Update Profile</title>
+</head>
+<body>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Update Profile</h1>
+        <a href="/student_dashboard"><button>&larr; Back to Dashboard</button></a>
+    </div>
+    <hr>
+    <form method="POST" enctype="multipart/form-data">
+        <label>Update Skills (comma separated):</label><br>
+        <input type="text" name="skills" value="{{ student.skills }}"><br><br>
+
+        <label>Update Resume (PDF):</label><br>
+        <p>Current file: {% if student.resume_file %}{{ student.resume_file }}{% else %}None{% endif %}</p>
+        <input type="file" name="resume" accept=".pdf"><br><br>
+
+        <label>Update Address:</label><br>
+        <input type="text" name="address" value="{{ student.address }}"><br><br>
+
+        <label>Update Contact:</label><br>
+        <input type="integer" name="contact" value="{{ student.contact }}"><br><br>
+
+        <button type="submit">Save Changes</button>
+    </form>
+</body>
+</html>
