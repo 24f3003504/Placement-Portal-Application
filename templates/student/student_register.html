@@ -7,7 +7,7 @@
 
     <h2>Student Registration</h2>
 
-    <form method="POST">
+    <form method="POST" enctype="multipart/form-data">
         <label>PRN:</label><br>
         <input type="text" name="prn" required><br><br>
 
@@ -19,6 +19,12 @@
 
         <label>Branch:</label><br>
         <input type="text" name="branch" required><br><br>
+
+        <label>Skills (comma seprated):</label>
+        <input type="text" name="skills" placeholder="e.g Python, C++, Java" required><br><br>
+
+        <label>Upload Resume (PDF):</label><br>
+        <input type="file" name="resume" accept=".pdf"><br><br>
 
         <label>Address:</label><br>
         <input type="text" name="address" required><br><br>

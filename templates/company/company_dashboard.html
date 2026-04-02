@@ -60,7 +60,25 @@
             <td>{{ drive.deadline }}</td>
             <td><strong>{{ drive.status }}</strong></td>
             <td>
-                <button disabled>View Applicants</button>
+                {% if drive.status == "Approved" or drive.status == "Closed" %}
+                    <a href="/company/job/{{ drive.drive_id }}/applications">
+                        <button style="margin-bottom: 5px;">View Applicants</button>
+                    </a>
+                {% else %}
+                    <button disabled style="margin-bottom: 5px;" title="Job must be approved first">View Applicants</button>
+                {% endif %}
+                
+                {% if drive.status == "Approved" or drive.status == "Closed" %}
+                    <form action="/company/job/{{ drive.drive_id }}/toggle" method="POST" style="margin: 0;">
+                        <button type="submit">
+                            {% if drive.status == "Approved" %} 
+                                Close Job 
+                            {% else %} 
+                                Reopen Job 
+                            {% endif %}
+                        </button>
+                    </form>
+                {% endif %}
             </td>
         </tr>
         {% else %}

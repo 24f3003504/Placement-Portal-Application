@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Applicants for {{ drive.job_title }}</title>
+</head>
+<body>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Applicants for: {{ drive.job_title }}</h1>
+        <a href="/company_dashboard"><button>&larr; Back to Dashboard</button></a>
+    </div>
+    
+    <hr>
+
+    <table border="1">
+        <tr>
+            <th>App ID</th>
+            <th>Student Name</th>
+            <th>PRN</th>
+            <th>Branch</th>
+            <th>CGPA</th>
+            <th>Applied On</th>
+            <th>Current Status</th>
+            <th>Action</th>
+        </tr>
+        {% for app in applications %}
+        <tr>
+            <td>{{ app.application_id }}</td>
+            <td>{{ app.student.name }}</td>
+            <td>{{ app.student.prn }}</td>
+            <td>{{ app.student.branch }}</td>
+            <td>{{ app.student.cgpa }}</td>
+            <td>{{ app.application_date }}</td>
+            <td>{{ app.student.skills }}</td>
+            <td>
+                {% if app.student.resume_file %}
+                    <a href="/download/{{ app.student.resume_file }}" target="_blank">View Resume</a>
+                {% else %}
+                    No Resume
+                {% endif %}
+            </td>
+            <td><strong>{{ app.status }}</strong></td>
+            <td>
+                <form action="/company/application/{{ app.application_id }}/update" method="POST" style="display:inline;">
+                    <select name="status">
+                        <option value="Shortlisted">Shortlist</option>
+                        <option value="Selected">Select</option>
+                        <option value="Rejected">Reject</option>
+                    </select>
+                    <button type="submit">Update</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="8">No applications received yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</body>
+</html>

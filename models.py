@@ -29,6 +29,8 @@ class Student(db.Model, UserMixin):
     email = db.Column(db.String(100), unique=True)
     password = db.Column(db.String(100))
     is_active = db.Column(db.Boolean, default=True)
+    skills = db.Column(db.String(200))
+    resume_file = db.Column(db.String(100))
 
     applications = db.relationship('Application', backref='student', lazy=True)
 

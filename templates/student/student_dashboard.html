@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+</head>
+<body>
+
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Welcome, {{ student.name }} (PRN: {{ student.prn }})</h1>
+        <a href="/logout"><button>Logout</button></a>
+    </div>
+
+    <hr>
+
+    <h2>Available Placement Drives</h2>
+    <table border="1">
+        <tr>
+            <th>Company</th>
+            <th>Job Title</th>
+            <th>Location</th>
+            <th>Salary</th>
+            <th>Deadline</th>
+            <th>Action</th>
+        </tr>
+        {% for job in available_jobs %}
+        <tr>
+            <td>{{ job.company.name }}</td>
+            <td>{{ job.job_title }}</td>
+            <td>{{ job.location }}</td>
+            <td>{{ job.salary }}</td>
+            <td>{{ job.deadline }}</td>
+            <td>
+                {% if job.drive_id in applied_drive_ids %}
+                    <button disabled>Applied</button>
+                {% else %}
+                    <form action="/apply/{{ job.drive_id }}" method="POST" style="margin: 0;">
+                        <button type="submit">Apply Now</button>
+                    </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6">No approved jobs available right now.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <hr>
+
+    <h2>My Applications</h2>
+    <table border="1">
+        <tr>
+            <th>Job Title</th>
+            <th>Company</th>
+            <th>Applied On</th>
+            <th>Status</th>
+        </tr>
+        {% for app in my_applications %}
+        <tr>
+            <td>{{ app.drive.job_title }}</td>
+            <td>{{ app.drive.company.name }}</td>
+            <td>{{ app.application_date }}</td>
+            <td><strong>{{ app.status }}</strong></td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4">You haven't applied to any jobs yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</body>
+</html>

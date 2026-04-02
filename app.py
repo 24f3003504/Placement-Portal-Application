@@ -1,9 +1,17 @@
-from flask import Flask, render_template, request, redirect, session
+import os
+from datetime import date
+from werkzeug.utils import secure_filename
+from flask import Flask, render_template, request, redirect, session, send_from_directory, flash
 from flask_login import LoginManager,login_user,logout_user, login_required, current_user
 from models import db, Student, Company, Admin , PlacementDrive , Application
 
 app = Flask(__name__)
 app.secret_key = "sakshi@330"
+
+#File Upload
+app.config['UPLOAD_FOLDER'] = 'static/resumes'
+app.config['MAX_CONTENT_LENGTH'] = 10*1024*1024
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 # DB config
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///db.sqlite3'
@@ -80,10 +88,19 @@ def admin_dashboard():
                            recent_applications=recent_applications)
 
 #Admin - Company 
-@app.route('/admin/companies')
+@app.route('/admin/companies', methods=['GET', 'POST'])
 @login_required
 def view_companies():
-    companies = Company.query.all()
+    search = request.form.get('search')
+
+    if search:
+        companies = Company.query.filter(
+            (Company.name.like(f"%{search}%")) |
+            (Company.email.like(f"%{search}%"))
+        ).all()
+    else:
+        companies = Company.query.all()
+
     return render_template('admin/admin_companies.html', companies=companies)
 
 @app.route('/admin/company/approve/<int:id>', methods=["POST"])
@@ -143,7 +160,7 @@ def view_students():
     if search:
         students = Student.query.filter(
             (Student.name.like(f"%{search}%")) |
-            (Student.email.like(f"%{search}%")) |
+            (Student.prn.like(f"%{search}%")) |
             (Student.contact.like(f"%{search}%"))
         ).all()
     else:
@@ -245,14 +262,82 @@ def create_job():
     
     return redirect('/company_dashboard')
 
+# Company - View Applications
+@app.route('/company/job/<int:drive_id>/applications')
+@login_required
+def view_job_applications(drive_id):
+    if current_user.role != 'company':
+        return "Unauthorized", 403
+    
+    drive = PlacementDrive.query.filter_by(drive_id=drive_id, company_id=current_user.company_id).first()
+    if not drive:
+        return "Job not found or unauthorized access.", 404
+  
+    applications = Application.query.filter_by(drive_id=drive_id).all()
+    
+    return render_template('company/view_applications.html', drive=drive, applications=applications)
+
+# Company - Update Application Status
+@app.route('/company/application/<int:app_id>/update', methods=['POST'])
+@login_required
+def update_application_status(app_id):
+    if current_user.role != 'company':
+        return "Unauthorized", 403
+        
+    application = Application.query.get(app_id)
+    if not application:
+        return "Application not found", 404
+        
+    if application.drive.company_id != current_user.company_id:
+        return "Unauthorized", 403
+        
+    new_status = request.form.get('status')
+    application.status = new_status
+    db.session.commit()
+    
+    return redirect(f'/company/job/{application.drive_id}/applications')
+
+#Company - Job Status
+@app.route('/company/job/<int:drive_id>/toggle', methods=['POST'])
+@login_required
+def toggle_job_status(drive_id):
+    if current_user.role != 'company':
+        return "Unauthorized", 403
+        
+    drive = PlacementDrive.query.filter_by(drive_id=drive_id, company_id=current_user.company_id).first()
+    if drive:
+        if drive.status == "Approved":
+            drive.status = "Closed"
+        elif drive.status == "Closed":
+            drive.status = "Approved"
+        db.session.commit()
+        
+    return redirect('/company_dashboard') 
+
+#Company - Resume View
+@app.route('/download/<filename>')
+@login_required
+def download_resume(filename):
+    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+
 #Student 
 @app.route('/student_dashboard')
 @login_required
 def student_dashboard():
     if current_user.role != 'student':
         return "Unauthorized", 403
-    return "Student Dashboard"
-
+        
+    available_jobs = PlacementDrive.query.filter_by(status='Approved').all()
+    
+    my_applications = Application.query.filter_by(student_prn=current_user.prn).all()
+    
+    applied_drive_ids = [app.drive_id for app in my_applications]
+    
+    return render_template('student/student_dashboard.html', 
+                           student=current_user, 
+                           available_jobs=available_jobs, 
+                           my_applications=my_applications, 
+                           applied_drive_ids=applied_drive_ids)
 
 # Student Register
 @app.route('/student_register', methods=['GET', 'POST'])
@@ -262,10 +347,17 @@ def register_student():
         name = request.form['name']
         year = request.form.get('year')
         branch = request.form.get('branch')
+        skills = request.form.get('skills')
+        resume = request.files.get('resume')
         address = request.form.get('address')
         contact = request.form.get('contact')
         email = request.form.get('email')
         password = request.form.get('password')
+        resume_file = None
+        
+        if resume and resume_file != '':
+            resume_file = f'{prn}_{secure_filename(resume.filename)}'
+            resume.save(os.path.join(app.config['UPLOAD_FOLDER'], resume_file))            
 
         # Check if already exists
         existing = Student.query.filter_by(prn=prn).first()
@@ -277,6 +369,8 @@ def register_student():
             name=name,
             year=year,
             branch=branch,
+            skills=skills,
+            resume_file=resume_file,
             address=address,
             contact=contact,
             email=email,
@@ -289,6 +383,28 @@ def register_student():
         return redirect('/login')
 
     return render_template('student/student_register.html')
+
+# Student - Job
+@app.route('/apply/<int:drive_id>', methods=['POST'])
+@login_required
+def apply_job(drive_id):
+    if current_user.role != 'student':
+        return "Unauthorized", 403
+  
+    existing_app = Application.query.filter_by(student_prn=current_user.prn, drive_id=drive_id).first()
+    if existing_app:
+        return "You have already applied to this job."
+
+    new_app = Application(
+        student_prn=current_user.prn,
+        drive_id=drive_id,
+        application_date=str(date.today()),
+        status="Applied"
+    )
+    db.session.add(new_app)
+    db.session.commit()
+    
+    return redirect('/student_dashboard')
 
 
 # Login
