@@ -40,11 +40,13 @@
             </td>
             <td><strong>{{ app.status }}</strong></td>
             <td>
-                <form action="/company/application/{{ app.application_id }}/update" method="POST" style="display:inline;">
+                <form action="/company/application/{{ app.application_id }}/update" method="POST">
                     <select name="status">
-                        <option value="Shortlisted">Shortlist</option>
-                        <option value="Selected">Select</option>
-                        <option value="Rejected">Reject</option>
+                        <option value="Applied" {% if app.status == 'Applied' %}selected{% endif %}>Applied</option>
+                        <option value="Shortlisted" {% if app.status == 'Shortlisted' %}selected{% endif %}>Shortlist</option>
+                        <option value="Interview" {% if app.status == 'Interview' %}selected{% endif %}>Interview</option>
+                        <option value="Placed" {% if app.status == 'Placed' %}selected{% endif %}>Placed</option>
+                        <option value="Rejected" {% if app.status == 'Rejected' %}selected{% endif %}>Reject</option>
                     </select>
                     <button type="submit">Update</button>
                 </form>

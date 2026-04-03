@@ -236,6 +236,9 @@ def register_company():
 def create_job():
     if current_user.role != 'company':
         return "Unauthorized Access", 403
+
+    if current_user.approval_status != "Approved":
+        return "Your company is not approved to create placement drives.", 403
     
     job_title = request.form.get('job_title')
     job_description = request.form.get('job_description')

@@ -4,11 +4,11 @@
     <title>Applications List</title>
 </head>
 <body>
-    
-    <a href="/admin_dashboard">Back to Admin Dashboard</a>
-    <br><br>
-
     <h1>Student Applications</h1>
+
+    <a href="/admin_dashboard">
+        <button style="margin-bottom: 15px;">&larr; Back to Admin Dashboard</button>
+    </a>
 
     <table border="1">
         <tr>
@@ -16,6 +16,7 @@
             <th>Student Name</th>
             <th>PRN</th>
             <th>Company</th>
+            <th>Resume</th>
             <th>Job Title</th>
             <th>Date</th>
             <th>Status</th>
@@ -27,6 +28,13 @@
             <td>{{ app.student.name }}</td>
             <td>{{ app.student_prn }}</td>
             <td>{{ app.drive.company.name }}</td>
+            <td>
+                {% if app.student.resume_file %}
+                    <a href="/download/{{ app.student.resume_file }}" target="_blank">View Resume</a>
+                {% else %}
+                    No Resume Uploaded
+                {% endif %}
+            </td>
             <td>{{ app.drive.job_title }}</td>
             <td>{{ app.application_date }}</td>
             <td>{{ app.status }}</td>
