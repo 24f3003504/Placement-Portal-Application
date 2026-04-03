@@ -24,10 +24,10 @@ with app.app_context():
     db.create_all()
 
     #Admin Login
-    admin_made=Admin.query.filter_by(username="Sakshi").first()
+    admin_made=Admin.query.filter_by(username="sakshi@admin.com").first()
 
     if not admin_made:
-        admin = Admin(username="Sakshi", password="sakshi@330")
+        admin = Admin(username="sakshi@admin.com", password="sakshi@330")
         db.session.add(admin)
         db.session.commit()
 
@@ -417,11 +417,15 @@ def update_profile():
         current_user.address = request.form.get('address')
         current_user.contact = request.form.get('contact')
         
-        # Handle optional resume update
+        # Handle resume update
         resume = request.files.get('resume')
         if resume and resume.filename != '':
-            from werkzeug.utils import secure_filename
-            import os
+            if current_user.resume_file:
+                old_file_path = os.path.join(app.config['UPLOAD_FOLDER'], current_user.resume_file)
+
+                if os.path.exists(old_file_path):
+                    os.remove(old_file_path)
+
             resume_filename = f"{current_user.prn}_{secure_filename(resume.filename)}"
             resume.save(os.path.join(app.config['UPLOAD_FOLDER'], resume_filename))
             current_user.resume_file = resume_filename
