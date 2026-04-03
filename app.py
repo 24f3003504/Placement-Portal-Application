@@ -213,6 +213,10 @@ def register_company():
         email = request.form['email']
         password = request.form['password']
 
+        existing_company = Company.query.filter_by(email=email).first()
+        if existing_company:
+            return "Error: A company with this email already exists. Please login.", 400
+
         new_company = Company(
             name=name,
             year_established=year_established,
@@ -243,11 +247,14 @@ def create_job():
     job_title = request.form.get('job_title')
     job_description = request.form.get('job_description')
     eligibility_criteria = request.form.get('eligibility_criteria')
-    min_cgpa = request.form.get('min_cgpa')
+    min_cgpa = float(request.form.get('min_cgpa', 0.0))
     salary = request.form.get('salary')
     location = request.form.get('location')
     deadline = request.form.get('deadline')
     
+    if min_cgpa < 0.0 or min_cgpa > 10.0:
+        return "Error: Minimum CGPA must be between 0 and 10.", 400
+
     new_drive = PlacementDrive(
         company_id=current_user.company_id,
         job_title=job_title,
