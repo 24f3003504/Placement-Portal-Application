@@ -1,46 +1,90 @@
-<h1>Admin Dashboard</h1>
+{% extends 'base.html' %}
 
-<h2>Statistics</h2>
-<ul>
-    <li>Total Students: {{ total_students }}</li>
-    <li>Total Companies: {{ total_companies }}</li>
-    <li>Total Jobs: {{ total_jobs }}</li>
-    <li>Total Applications: {{ total_applications }}</li>
-</ul>
+{% block content %}
+<h2 class="mb-4">Admin Dashboard</h2>
 
-<a href="/admin/students">
-    <button>View All Students</button>
-</a>    
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center bg-primary text-white mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Students</h5>
+                <h3>{{ total_students }}</h3>
+                <a href="/admin/students" class="text-white text-decoration-none border-bottom">Manage</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center bg-success text-white mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Companies</h5>
+                <h3>{{ total_companies }}</h3>
+                <a href="/admin/companies" class="text-white text-decoration-none border-bottom">Manage</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center bg-warning text-dark mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Jobs</h5>
+                <h3>{{ total_jobs }}</h3>
+                <a href="/admin/jobs" class="text-dark text-decoration-none border-bottom">Manage</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center bg-info text-dark mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Applications</h5>
+                <h3>{{ total_applications }}</h3>
+                <a href="/admin/applications" class="text-dark text-decoration-none border-bottom">Manage</a>
+            </div>
+        </div>
+    </div>
+</div>
 
-<h2>Recent Companies</h2>
-<ul>
-{% for c in recent_companies %}
-    <li>{{ c.name }} - {{ c.approval_status }}</li>
-{% endfor %}
-</ul>
+<hr>
 
-<a href="/admin/companies">
-    <button>View All Companies</button>
-</a>
+<div class="row">
+    <div class="col-md-4">
+        <h4>Recent Companies</h4>
+        <ul class="list-group mb-4">
+            {% for c in recent_companies %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ c.name }}
+                <span class="badge bg-secondary">{{ c.approval_status }}</span>
+            </li>
+            {% else %}
+            <li class="list-group-item text-muted">No recent companies.</li>
+            {% endfor %}
+        </ul>
+        <a href="/admin/companies" class="btn btn-outline-dark btn-sm w-100">View All Companies</a>
+    </div>
 
-<h2>Recent Jobs</h2>
-<ul>
-{% for j in recent_jobs %}
-    <li>{{ j.job_title }} - {{ j.status }}</li>
-{% endfor %}
-</ul>
+    <div class="col-md-4">
+        <h4>Recent Jobs</h4>
+        <ul class="list-group mb-4">
+            {% for j in recent_jobs %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ j.job_title }}
+                <span class="badge bg-secondary">{{ j.status }}</span>
+            </li>
+            {% else %}
+            <li class="list-group-item text-muted">No recent jobs.</li>
+            {% endfor %}
+        </ul>
+        <a href="/admin/jobs" class="btn btn-outline-dark btn-sm w-100">View All Jobs</a>
+    </div>
 
-<a href="/admin/jobs">
-    <button>View All Jobs</button>
-</a>
-
-<h2>Recent Applications</h2>
-<ul>
-{% for a in recent_applications %}
-    <li>{{ a.id }}</li>
-{% endfor %}
-</ul>
-
-<a href="/admin/applications">
-    <button>View All Applications</button>
-</a>
+    <div class="col-md-4">
+        <h4>Recent Applications</h4>
+        <ul class="list-group mb-4">
+            {% for a in recent_applications %}
+            <li class="list-group-item">App ID: #{{ a.id }}</li>
+            {% else %}
+            <li class="list-group-item text-muted">No recent applications.</li>
+            {% endfor %}
+        </ul>
+        <a href="/admin/applications" class="btn btn-outline-dark btn-sm w-100">View All Applications</a>
+    </div>
+</div>
+{% endblock %}

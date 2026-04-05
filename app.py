@@ -412,7 +412,8 @@ def update_profile():
         return "Unauthorized", 403
 
     if request.method == 'POST':
-        # Update skills
+        # Update
+        current_user.cgpa = request.form.get('cgpa')
         current_user.skills = request.form.get('skills')
         current_user.address = request.form.get('address')
         current_user.contact = request.form.get('contact')

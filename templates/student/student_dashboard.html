@@ -1,39 +1,23 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Student Dashboard</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h1>Welcome, {{ student.name }} (PRN: {{ student.prn }})</h1>
-        <div>
-            <a href="/student/profile"><button style="margin-right: 10px;">Update Profile</button></a>
-            <a href="/logout"><button>Logout</button></a>
-        </div>
-    </div>
-    
-    <hr>
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Welcome, {{ student.name }} (PRN: {{ student.prn }})</h2>
+    <a href="/student/profile" class="btn btn-outline-primary">Update Profile</a>
+</div>
 
-    {% for app in my_applications %}
-        {% if app.status != 'Applied' %}
-            <div style="background-color: #e7f3fe; border-left: 6px solid #2196F3; padding: 10px; margin-bottom: 10px;">
-                <strong>Notification:</strong> Your application for {{ app.drive.job_title }} at {{ app.drive.company.name }} has been updated to <strong>{{ app.status }}</strong>.
-            </div>
-        {% endif %}
-    {% endfor %}
+<hr>
 
-    <h2>Available Placement Drives</h2>
-    <form method="GET" action="/student_dashboard" style="margin-bottom: 15px;">
-        <input type="text" name="search" placeholder="Search by company, job, or skills..." value="{{ search_query }}">
-        <button type="submit">Search</button>
-        <a href="/student_dashboard"><button type="button">Clear</button></a>
-    </form>
+<h4>Search Placement Drives</h4>
+<form method="GET" action="/student_dashboard" class="mb-4 d-flex">
+    <input type="text" name="search" class="form-control me-2" placeholder="Search by company, job, or skills..." value="{{ search_query }}">
+    <button type="submit" class="btn btn-primary me-2">Search</button>
+    <a href="/student_dashboard" class="btn btn-secondary">Clear</a>
+</form>
 
-    <hr>
-
-    <h2>Available Placement Drives</h2>
-    <table border="1">
+<h4>Available Placement Drives</h4>
+<table class="table table-bordered table-striped mb-5">
+    <thead class="table-dark">
         <tr>
             <th>Company</th>
             <th>Job Title</th>
@@ -42,6 +26,8 @@
             <th>Deadline</th>
             <th>Action</th>
         </tr>
+    </thead>
+    <tbody>
         {% for job in available_jobs %}
         <tr>
             <td>{{ job.company.name }}</td>
@@ -51,31 +37,33 @@
             <td>{{ job.deadline }}</td>
             <td>
                 {% if job.drive_id in applied_drive_ids %}
-                    <button disabled>Applied</button>
+                    <button class="btn btn-secondary btn-sm" disabled>Applied</button>
                 {% else %}
                     <form action="/apply/{{ job.drive_id }}" method="POST" style="margin: 0;">
-                        <button type="submit">Apply Now</button>
+                        <button type="submit" class="btn btn-success btn-sm">Apply Now</button>
                     </form>
                 {% endif %}
             </td>
         </tr>
         {% else %}
         <tr>
-            <td colspan="6">No approved jobs available right now.</td>
+            <td colspan="6" class="text-center">No approved jobs available right now.</td>
         </tr>
         {% endfor %}
-    </table>
+    </tbody>
+</table>
 
-    <hr>
-
-    <h2>My Applications</h2>
-    <table border="1">
+<h4>My Applications</h4>
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
         <tr>
             <th>Job Title</th>
             <th>Company</th>
             <th>Applied On</th>
             <th>Status</th>
         </tr>
+    </thead>
+    <tbody>
         {% for app in my_applications %}
         <tr>
             <td>{{ app.drive.job_title }}</td>
@@ -85,10 +73,9 @@
         </tr>
         {% else %}
         <tr>
-            <td colspan="4">You haven't applied to any jobs yet.</td>
+            <td colspan="4" class="text-center">You haven't applied to any jobs yet.</td>
         </tr>
         {% endfor %}
-    </table>
-
-</body>
-</html>
+    </tbody>
+</table>
+{% endblock %}

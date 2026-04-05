@@ -1,64 +1,60 @@
-<h1>Manage Companies</h1>
+{% extends 'base.html' %}
 
-<a href="/admin_dashboard">
-    <button style="margin-bottom: 15px;">&larr; Back to Admin Dashboard</button>
-</a>
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Manage Companies</h2>
+    <a href="/admin_dashboard" class="btn btn-outline-secondary">Back to Admin Dashboard</a>
+</div>
+<hr>
 
-<form method="POST">
-    <input type="text" name="search" placeholder="Search Company">
-    <button type="submit">Search</button>
+<form method="POST" class="d-flex w-50 mb-4">
+    <input type="text" name="search" class="form-control me-2" placeholder="Search Company Name...">
+    <button type="submit" class="btn btn-primary">Search</button>
 </form>
 
-<table border="1">
-<tr>
-    <th>Name</th>
-    <th>Year of Establishment</th>
-    <th>Address</th>
-    <th>Contact</th>
-    <th>Email</th>
-    <th>Password</th>
-    <th>Status</th>
-    <th>Actions</th>
-</tr>
+<div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Company Name</th>
+                <th>Est.</th>
+                <th>Contact Info</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in companies %}
+            <tr>
+                <td><strong>{{ c.name }}</strong></td>
+                <td>{{ c.year_established }}</td>
+                <td>
+                    {{ c.email }}<br>
+                    <small class="text-muted">{{ c.contact }}</small>
+                </td>
+                <td><strong>{{ c.approval_status }}</strong></td>
+                <td>
+                    {% if c.approval_status == "Pending" or c.approval_status == "Rejected" or c.approval_status == "Blacklisted" %}
+                        <form action="/admin/company/approve/{{ c.company_id }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-success btn-sm mb-1">Approve</button>
+                        </form>
+                    {% endif %}
+                    
+                    {% if c.approval_status == "Pending" %}
+                        <form action="/admin/company/reject/{{ c.company_id }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-danger btn-sm mb-1">Reject</button>
+                        </form>
+                    {% endif %}
 
-{% for c in companies %}
-<tr>
-    <td>{{ c.name }}</td>
-    <td>{{ c.year_established }}</td>
-    <td>{{ c.address }}</td>
-    <td>{{ c.contact }}</td>
-    <td>{{ c.email }}</td>
-    <td>{{ c.password}}</td>
-    <td>{{ c.approval_status }}</td>
-    <td>
-        {% if c.approval_status == "Pending" %}
-            <form action="/admin/company/approve/{{ c.company_id }}" method="POST">
-                <button type="submit">Approve</button>
-            </form>
-            <form action="/admin/company/reject/{{ c.company_id }}" method="POST">
-                <button type="submit">Reject</button>
-            </form>
-
-        {% elif c.approval_status == "Approved" %}
-            <form action="/admin/company/blacklist/{{ c.company_id }}" method="POST">
-                <button type="submit">Blacklist</button>
-            </form>
-
-        {% elif c.approval_status == "Rejected" %}
-            <form action="/admin/company/approve/{{ c.company_id }}" method="POST">
-                <button type="submit">Approve</button>
-            </form>
-            <form action="/admin/company/blacklist/{{ c.company_id }}" method="POST">
-                <button type="submit">Blacklist</button>
-            </form>
-        {% elif c.approval_status=="Blacklisted" %}
-            <form action="/admin/company/approve/{{ c.company_id }}" method="POST">
-                <button type="submit">Approve</button>
-            </form>
-        {% else %}
-            {{c.approval_status}}
-        {% endif %}    
-    </td>
-</tr>
-{% endfor %}
-</table>
+                    {% if c.approval_status == "Approved" or c.approval_status == "Rejected" %}
+                        <form action="/admin/company/blacklist/{{ c.company_id }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-dark btn-sm mb-1">Blacklist</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

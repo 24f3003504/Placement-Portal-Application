@@ -1,26 +1,29 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Login</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-    <h2>Login</h2>
+{% block content %}
+<h2>Account Login</h2>
+<hr>
 
-    <form method="POST">
-        <label>Username/Email:</label><br>
-        <input type="text" name="email" required><br><br>
+<div class="row">
+    <div class="col-md-6">
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Email Address:</label>
+                <input type="email" name="email" class="form-control" required>
+            </div>
 
-        <label>Password:</label><br>
-        <input type="password" name="password" required><br><br>
+            <div class="mb-3">
+                <label class="form-label">Password:</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
 
-        <button type="submit">Login</button>
-    </form>
+            <button type="submit" class="btn btn-primary">Login</button>
+        </form>
 
-    <br>
-
-    <a href="/student_register">Register as Student</a><br>
-    <a href="/company_register">Register as Company</a>
-
-</body>
-</html>
+        <br>
+        <p>Don't have an account?</p>
+        <a href="/student_register" class="btn btn-secondary btn-sm">Register as Student</a>
+        <a href="/company_register" class="btn btn-secondary btn-sm">Register as Company</a>
+    </div>
+</div>
+{% endblock %}

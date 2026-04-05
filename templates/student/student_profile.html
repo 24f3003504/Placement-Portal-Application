@@ -1,29 +1,45 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Update Profile</title>
-</head>
-<body>
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h1>Update Profile</h1>
-        <a href="/student_dashboard"><button>&larr; Back to Dashboard</button></a>
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Update Profile</h2>
+    <a href="/student_dashboard" class="btn btn-outline-secondary">Back to Dashboard</a>
+</div>
+<hr>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label class="form-label">Update CGPA:</label>
+                <input type="number" step="any" name="cgpa" class="form-control" value="{{ student.cgpa }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Update Skills (comma separated):</label>
+                <input type="text" name="skills" class="form-control" value="{{ student.skills }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Update Resume (PDF):</label>
+                <p class="small text-muted mb-1">
+                    Current file: {% if student.resume_file %}<strong>{{ student.resume_file }}</strong>{% else %}None{% endif %}
+                </p>
+                <input type="file" name="resume" class="form-control" accept=".pdf">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Update Address:</label>
+                <input type="text" name="address" class="form-control" value="{{ student.address }}">
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Update Contact:</label>
+                <input type="number" name="contact" class="form-control" value="{{ student.contact }}">
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Save Changes</button>
+        </form>
     </div>
-    <hr>
-    <form method="POST" enctype="multipart/form-data">
-        <label>Update Skills (comma separated):</label><br>
-        <input type="text" name="skills" value="{{ student.skills }}"><br><br>
-
-        <label>Update Resume (PDF):</label><br>
-        <p>Current file: {% if student.resume_file %}{{ student.resume_file }}{% else %}None{% endif %}</p>
-        <input type="file" name="resume" accept=".pdf"><br><br>
-
-        <label>Update Address:</label><br>
-        <input type="text" name="address" value="{{ student.address }}"><br><br>
-
-        <label>Update Contact:</label><br>
-        <input type="integer" name="contact" value="{{ student.contact }}"><br><br>
-
-        <button type="submit">Save Changes</button>
-    </form>
-</body>
-</html>
+</div>
+{% endblock %}

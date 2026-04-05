@@ -1,50 +1,50 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Applications List</title>
-</head>
-<body>
-    <h1>Student Applications</h1>
+{% extends 'base.html' %}
 
-    <a href="/admin_dashboard">
-        <button style="margin-bottom: 15px;">&larr; Back to Admin Dashboard</button>
-    </a>
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Student Applications</h2>
+    <a href="/admin_dashboard" class="btn btn-outline-secondary">Back to Admin Dashboard</a>
+</div>
+<hr>
 
-    <table border="1">
-        <tr>
-            <th>App ID</th>
-            <th>Student Name</th>
-            <th>PRN</th>
-            <th>Company</th>
-            <th>Resume</th>
-            <th>Job Title</th>
-            <th>Date</th>
-            <th>Status</th>
-        </tr>
-
-        {% for app in applications %}
-        <tr>
-            <td>{{ app.application_id }}</td>
-            <td>{{ app.student.name }}</td>
-            <td>{{ app.student_prn }}</td>
-            <td>{{ app.drive.company.name }}</td>
-            <td>
-                {% if app.student.resume_file %}
-                    <a href="/download/{{ app.student.resume_file }}" target="_blank">View Resume</a>
-                {% else %}
-                    No Resume Uploaded
-                {% endif %}
-            </td>
-            <td>{{ app.drive.job_title }}</td>
-            <td>{{ app.application_date }}</td>
-            <td>{{ app.status }}</td>
-        </tr>
-        {% else %}
-        <tr>
-            <td colspan="7">No applications have been submitted yet.</td>
-        </tr>
-        {% endfor %}
+<div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>App ID</th>
+                <th>Student Name</th>
+                <th>PRN</th>
+                <th>Company</th>
+                <th>Job Title</th>
+                <th>Resume</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td>{{ app.application_id }}</td>
+                <td>{{ app.student.name }}</td>
+                <td>{{ app.student_prn }}</td>
+                <td>{{ app.drive.company.name }}</td>
+                <td>{{ app.drive.job_title }}</td>
+                <td>
+                    {% if app.student.resume_file %}
+                        <a href="/download/{{ app.student.resume_file }}" target="_blank" class="btn btn-outline-primary btn-sm">View Resume</a>
+                    {% else %}
+                        <span class="text-muted">None</span>
+                    {% endif %}
+                </td>
+                <td>{{ app.application_date }}</td>
+                <td><strong>{{ app.status }}</strong></td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" class="text-center">No applications have been submitted yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
-
-</body>
-</html>
+</div>
+{% endblock %}

@@ -1,34 +1,37 @@
-<h1>Manage Jobs</h1>
+{% extends 'base.html' %}
 
-<a href="/admin_dashboard">
-    <button style="margin-bottom: 15px;">&larr; Back to Admin Dashboard</button>
-</a>
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Manage Jobs</h2>
+    <a href="/admin_dashboard" class="btn btn-outline-secondary">Back to Admin Dashboard</a>
+</div>
+<hr>
 
-<table border="1">
-<tr>
-    <th>Title</th>
-    <th>Company</th>
-    <th>Status</th>
-    <th>Actions</th>
-</tr>
-
-{% for j in jobs %}
-<tr>
-    <td>{{ j.job_title }}</td>
-    <td>{{ j.company.name}}</td>
-    <td>{{ j.status }}</td>
-    <td>
-        {% if j.status=="Pending" %}
-            <a href="/admin/job/approve/{{ j.drive_id }}">
-                <button>Approve</button>
-            </a>
-            <a href="/admin/job/reject/{{ j.drive_id }}">
-                <button>Reject</button>
-            </a>
-        {% else %}
-            {{j.status}}
-        {% endif %}
-    </td>
-</tr>
-{% endfor %}
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Job Title</th>
+            <th>Company</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for j in jobs %}
+        <tr>
+            <td>{{ j.job_title }}</td>
+            <td>{{ j.company.name }}</td>
+            <td><strong>{{ j.status }}</strong></td>
+            <td>
+                {% if j.status == "Pending" %}
+                    <a href="/admin/job/approve/{{ j.drive_id }}" class="btn btn-success btn-sm">Approve</a>
+                    <a href="/admin/job/reject/{{ j.drive_id }}" class="btn btn-danger btn-sm">Reject</a>
+                {% else %}
+                    <span class="text-muted">No action needed</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
 </table>
+{% endblock %}

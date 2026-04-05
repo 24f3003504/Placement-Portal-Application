@@ -1,63 +1,62 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Applicants for {{ drive.job_title }}</title>
-</head>
-<body>
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h1>Applicants for: {{ drive.job_title }}</h1>
-        <a href="/company_dashboard"><button>&larr; Back to Dashboard</button></a>
-    </div>
-    
-    <hr>
+{% extends 'base.html' %}
 
-    <table border="1">
-        <tr>
-            <th>App ID</th>
-            <th>Student Name</th>
-            <th>PRN</th>
-            <th>Branch</th>
-            <th>CGPA</th>
-            <th>Applied On</th>
-            <th>Current Status</th>
-            <th>Action</th>
-        </tr>
-        {% for app in applications %}
-        <tr>
-            <td>{{ app.application_id }}</td>
-            <td>{{ app.student.name }}</td>
-            <td>{{ app.student.prn }}</td>
-            <td>{{ app.student.branch }}</td>
-            <td>{{ app.student.cgpa }}</td>
-            <td>{{ app.application_date }}</td>
-            <td>{{ app.student.skills }}</td>
-            <td>
-                {% if app.student.resume_file %}
-                    <a href="/download/{{ app.student.resume_file }}" target="_blank">View Resume</a>
-                {% else %}
-                    No Resume
-                {% endif %}
-            </td>
-            <td><strong>{{ app.status }}</strong></td>
-            <td>
-                <form action="/company/application/{{ app.application_id }}/update" method="POST">
-                    <select name="status">
-                        <option value="Applied" {% if app.status == 'Applied' %}selected{% endif %}>Applied</option>
-                        <option value="Shortlisted" {% if app.status == 'Shortlisted' %}selected{% endif %}>Shortlist</option>
-                        <option value="Interview" {% if app.status == 'Interview' %}selected{% endif %}>Interview</option>
-                        <option value="Placed" {% if app.status == 'Placed' %}selected{% endif %}>Placed</option>
-                        <option value="Rejected" {% if app.status == 'Rejected' %}selected{% endif %}>Reject</option>
-                    </select>
-                    <button type="submit">Update</button>
-                </form>
-            </td>
-        </tr>
-        {% else %}
-        <tr>
-            <td colspan="8">No applications received yet.</td>
-        </tr>
-        {% endfor %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Applicants for: {{ drive.job_title }}</h2>
+    <a href="/company_dashboard" class="btn btn-outline-secondary">Back to Dashboard</a>
+</div>
+<hr>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>App ID</th>
+                <th>Student Details</th>
+                <th>CGPA</th>
+                <th>Skills</th>
+                <th>Resume</th>
+                <th>Applied On</th>
+                <th>Status Update</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td>{{ app.application_id }}</td>
+                <td>
+                    <strong>{{ app.student.name }}</strong><br>
+                    <small class="text-muted">PRN: {{ app.student.prn }} | {{ app.student.branch }}</small>
+                </td>
+                <td>{{ app.student.cgpa }}</td>
+                <td><small>{{ app.student.skills }}</small></td>
+                <td>
+                    {% if app.student.resume_file %}
+                        <a href="/download/{{ app.student.resume_file }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+                    {% else %}
+                        No Resume
+                    {% endif %}
+                </td>
+                <td>{{ app.application_date }}</td>
+                <td>
+                    <form action="/company/application/{{ app.application_id }}/update" method="POST" class="d-flex gap-2 mb-0">
+                        <select name="status" class="form-select form-select-sm" style="width: auto;">
+                            <option value="Applied" {% if app.status == 'Applied' %}selected{% endif %}>Applied</option>
+                            <option value="Shortlisted" {% if app.status == 'Shortlisted' %}selected{% endif %}>Shortlist</option>
+                            <option value="Interview" {% if app.status == 'Interview' %}selected{% endif %}>Interview</option>
+                            <option value="Placed" {% if app.status == 'Placed' %}selected{% endif %}>Placed</option>
+                            <option value="Rejected" {% if app.status == 'Rejected' %}selected{% endif %}>Reject</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="text-center">No applications received yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
-
-</body>
-</html>
+</div>
+{% endblock %}
